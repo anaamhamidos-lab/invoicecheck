@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Invoice Late Fee Calculator (Free) - Flat Fee or Interest</title>
+<meta name="description" content="Free invoice late fee calculator for freelancers. Work out the late fee or interest on an overdue invoice: flat fee, monthly percent or yearly rate. Runs in your browser.">
+<link rel="canonical" href="https://anaamhamidos-lab.github.io/invoicecheck/late-fee-calculator/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I calculate a late fee on an invoice?","acceptedAnswer":{"@type":"Answer","text":"Pick the method in your contract. Flat fee: add a fixed amount. Monthly percent: amount x rate x months late. Yearly rate: amount x rate x days late / 365."}},{"@type":"Question","name":"What is a normal late fee for a freelance invoice?","acceptedAnswer":{"@type":"Answer","text":"Many freelancers use 1 to 1.5 percent per month. Check your contract and your local law, because some places cap late fees."}}]}</script>
+<style>body{font-family:system-ui,sans-serif;max-width:720px;margin:2rem auto;padding:0 1rem;color:#1a1a1a;line-height:1.5}input,select{width:100%;padding:.6rem;margin:.3rem 0 .8rem;box-sizing:border-box;font:inherit}button{padding:.7rem 1.2rem;background:#0b5;color:#fff;border:0;border-radius:6px;font:inherit;cursor:pointer}.card{border:1px solid #ddd;border-radius:8px;padding:1rem;margin:1rem 0}.big{font-size:1.4rem;font-weight:700}.cta{background:#f3faf6;border-color:#0b5}small{color:#666}</style></head><body>
+<h1>Invoice Late Fee Calculator</h1>
+<p>Work out the late fee or interest on an overdue invoice. Free, no signup, nothing is uploaded.</p>
+<div class="card">
+<label>Invoice amount</label><input id="a" type="number" min="0" step="0.01" value="1000">
+<label>Due date</label><input id="d" type="date">
+<label>Paid or today's date</label><input id="p" type="date">
+<label>Method</label><select id="m"><option value="month">Percent per month (e.g. 1.5)</option><option value="year">Percent per year (e.g. 18)</option><option value="flat">Flat fee</option></select>
+<label>Rate or fee</label><input id="r" type="number" min="0" step="0.01" value="1.5">
+<button onclick="calc()">Calculate</button>
+<div id="o" style="margin-top:1rem"></div></div>
+<div class="card cta"><b>Send invoices that are right the first time.</b> <a href="https://anaamhamidos-lab.github.io/invoicecheck/">InvoiceCheck</a> is a free tool that finds math errors and missing details in your invoice, and writes a polite payment reminder.</div>
+<h2>How late fees work</h2>
+<p><b>Flat fee:</b> one fixed amount once the invoice is late, for example $25.</p>
+<p><b>Percent per month:</b> amount x rate x months late. A $1,000 invoice at 1.5% per month, 2 months late, adds $30.</p>
+<p><b>Percent per year:</b> amount x rate x days late / 365. A $1,000 invoice at 18% per year, 30 days late, adds $14.79.</p>
+<h2>Tips</h2>
+<ul><li>Write the late fee in your contract or on the invoice before the work starts.</li><li>Some places cap late fees or interest. Check your local rules.</li><li>Send a reminder first. Many late invoices are just forgotten.</li></ul>
+<p><small>Estimate only, not legal advice.</small></p>
+<script>
+const $=i=>document.getElementById(i);
+const t=new Date();$('p').value=t.toISOString().slice(0,10);
+function late(a,due,paid,m,r){const days=Math.floor((new Date(paid)-new Date(due))/864e5);if(!(days>0))return{days:Math.max(days,0),fee:0};
+let fee=m=='flat'?r:m=='month'?a*r/100*(days/30):a*r/100*days/365;return{days,fee:Math.round(fee*100)/100}}
+function calc(){const a=parseFloat($('a').value),r=parseFloat($('r').value);if(!$('d').value||isNaN(a)||isNaN(r)){$('o').innerHTML='Fill in amount, dates and rate.';return}
+const x=late(a,$('d').value,$('p').value,$('m').value,r);
+$('o').innerHTML=x.days>0?`<div>Days late: <b>${x.days}</b></div><div class="big">Late fee: ${x.fee.toFixed(2)}</div><div>Total due: <b>${(a+x.fee).toFixed(2)}</b></div>`:'Not late yet. No fee.'}
+if(typeof module!=='undefined')module.exports={late};
+</script></body></html>
