@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>InvoiceCheck - catch invoice errors, send polite reminders</title>
+<style>body{font-family:system-ui,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;color:#1a1a1a}h1{margin-bottom:.2rem}textarea,input,select{width:100%;padding:.6rem;margin:.3rem 0;box-sizing:border-box;font:inherit}button{padding:.7rem 1.2rem;background:#0b5;color:#fff;border:0;border-radius:6px;font:inherit;cursor:pointer}.ok{color:#080}.bad{color:#b00}.card{border:1px solid #ddd;border-radius:8px;padding:1rem;margin:1rem 0}small{color:#666}</style></head><body>
+<h1>InvoiceCheck</h1><p>Paste or upload a text invoice. Get a list of errors before you send it, and a ready reminder email if the client is late. Runs in your browser. Nothing is uploaded.</p>
+<div class="card"><label>Invoice text (or upload .txt/.csv)</label><input type="file" id="f" accept=".txt,.csv,.md">
+<textarea id="t" rows="14" placeholder="Invoice #: 1042
+Date: 2026-12-01
+Due: 2026-12-15
+Bill to: Acme LLC
+Description, Qty, Price
+Logo design, 1, 400
+Revisions, 3, 50
+Subtotal: 550
+Tax (8%): 44
+Total: 594
+Pay by: bank transfer / PayPal"></textarea><button onclick="run()">Check invoice</button> <button onclick="sample()" style="background:#555">Load sample invoice (with errors)</button></div>
+<div id="out"></div>
+<div class="card"><h3>Payment reminder</h3>
+<input id="cn" placeholder="Client name"><input id="em" placeholder="Client email"><input id="you" placeholder="Your name">
+<select id="tone"><option value="friendly">Friendly</option><option value="firm">Firm</option></select><button onclick="rem()">Write reminder</button>
+<textarea id="r" rows="9"></textarea><a id="m" href="#">Open in email app</a></div>
+<small>Free during beta. Checks are rule based and can miss things. Review before sending.</small>
+<script>
+document.getElementById('f').onchange=e=>{const r=new FileReader();r.onload=()=>t.value=r.result;r.readAsText(e.target.files[0])};
+const n=s=>parseFloat(String(s).replace(/[$,\s]/g,''));
+function g(re){const m=t.value.match(re);return m?m[1].trim():null}
+function sample(){t.value="Invoice #: 1042\nDate: 2026-12-01\nDue: 2026-12-15\nBill to: Acme LLC\nDescription, Qty, Price\nLogo design, 1, 400\nRevisions, 3, 50\nSubtotal: 500\nTax (8%): 44\nTotal: 594\nPay by: bank transfer";run()}
+function run(){const x=t.value,E=[],O=[];
+const inv=g(/invoice\s*(?:#|no\.?|number)\s*[:\-]?\s*(\S+)/i);inv?O.push('Invoice number: '+inv):E.push('Missing invoice number.');
+const d=g(/(?:^|\n)\s*(?:invoice\s*)?date\s*[:\-]\s*([\d\/\-\.]+)/i),du=g(/due(?:\s*date)?\s*[:\-]\s*([\d\/\-\.]+)/i);
+if(!d)E.push('Missing issue date.');if(!du)E.push('Missing due date.');
+if(d&&du&&new Date(du)<new Date(d))E.push('Due date is before issue date.');
+if(!/bill(?:ed)?\s*to|client|customer/i.test(x))E.push('No client / "Bill to" line.');
+if(!/pay|bank|iban|paypal|wire|zelle|ach|venmo/i.test(x))E.push('No payment instructions.');
+let sum=0,rows=0,seen={};
+x.split('\n').forEach(l=>{const p=l.split(',').map(s=>s.trim());if(p.length>=3&&!isNaN(n(p[p.length-1]))&&!isNaN(n(p[p.length-2]))&&/[a-z]/i.test(p[0])&&!/qty|price|total|tax/i.test(p[0])){const a=n(p[p.length-2])*n(p[p.length-1]);sum+=a;rows++;const k=l.toLowerCase();if(seen[k])E.push('Duplicate line: '+p[0]);seen[k]=1}});
+const st=g(/sub\s*total\s*[:\-]?\s*\$?([\d,\.]+)/i),tx=g(/(?:tax|vat)[^:\n]*[:\-]\s*\$?([\d,\.]+)/i),tot=g(/(?:^|\n)\s*(?:grand\s*)?total(?:\s*due)?\s*[:\-]?\s*\$?([\d,\.]+)/i);
+if(rows)O.push(rows+' line items add up to '+sum.toFixed(2));
+if(st&&rows&&Math.abs(n(st)-sum)>0.01)E.push('Subtotal '+st+' does not match line items ('+sum.toFixed(2)+').');
+if(st&&tot){const exp=n(st)+(tx?n(tx):0);if(Math.abs(exp-n(tot))>0.01)E.push('Total '+tot+' does not equal subtotal + tax ('+exp.toFixed(2)+').')}
+const rate=g(/(?:tax|vat)\s*\(?\s*([\d\.]+)\s*%/i);if(rate&&st&&tx&&Math.abs(n(st)*rate/100-n(tx))>0.02)E.push('Tax '+tx+' does not match '+rate+'% of subtotal ('+(n(st)*rate/100).toFixed(2)+').');
+if(!tot)E.push('No total found.');
+out.innerHTML='<div class="card">'+(E.length?'<h3 class="bad">'+E.length+' issue(s)</h3><ul>'+E.map(e=>'<li class="bad">'+e+'</li>').join('')+'</ul>':'<h3 class="ok">No errors found</h3>')+O.map(o=>'<div class="ok">'+o+'</div>').join('')+'</div>';
+window._i={inv,du,tot}}
+function rem(){const i=window._i||{},c=cn.value||'there',y=you.value||'',f=tone.value=='friendly';
+const s='Invoice '+(i.inv||'')+' - payment reminder';
+const b=f?`Hi ${c},\n\nA quick reminder that invoice ${i.inv||''}${i.tot?' for '+i.tot:''} was due${i.du?' on '+i.du:''}. If it is already paid, thank you and please ignore this. If not, could you let me know when I can expect it?\n\nThanks,\n${y}`:`Hello ${c},\n\nInvoice ${i.inv||''}${i.tot?' for '+i.tot:''} was due${i.du?' on '+i.du:''} and is now overdue. Please arrange payment within 5 business days or tell me the date it will be paid.\n\nRegards,\n${y}`;
+r.value=b;m.href='mailto:'+encodeURIComponent(em.value)+'?subject='+encodeURIComponent(s)+'&body='+encodeURIComponent(b)}
+</script></body></html>
