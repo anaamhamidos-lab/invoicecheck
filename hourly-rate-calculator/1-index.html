@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Freelance Hourly Rate Calculator (Free) - What Should I Charge?</title>
+<meta name="description" content="Free freelance hourly rate calculator. Enter your target yearly income, expenses, taxes and billable hours to find the hourly rate you need to charge.">
+<link rel="canonical" href="https://anaamhamidos-lab.github.io/invoicecheck/hourly-rate-calculator/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I calculate my freelance hourly rate?","acceptedAnswer":{"@type":"Answer","text":"Add your target take-home pay and yearly business expenses, divide by (1 minus your tax rate) to get the pre-tax revenue you need, then divide by your billable hours per year."}},{"@type":"Question","name":"Why are billable hours lower than work hours?","acceptedAnswer":{"@type":"Answer","text":"Freelancers also spend time on admin, sales, and unpaid gaps. Many only bill 50 to 70 percent of the hours they work."}}]}</script>
+<style>body{font-family:system-ui,sans-serif;max-width:720px;margin:2rem auto;padding:0 1rem;color:#1a1a1a;line-height:1.5}input{width:100%;padding:.6rem;margin:.3rem 0 .8rem;box-sizing:border-box;font:inherit}button{padding:.7rem 1.2rem;background:#0b5;color:#fff;border:0;border-radius:6px;font:inherit;cursor:pointer}.card{border:1px solid #ddd;border-radius:8px;padding:1rem;margin:1rem 0}.big{font-size:1.5rem;font-weight:700}.cta{background:#f3faf6;border-color:#0b5}small{color:#666}</style></head><body>
+<h1>Freelance Hourly Rate Calculator</h1>
+<p>Find the hourly rate you need to charge to reach your income goal. Free, no signup, nothing is uploaded.</p>
+<div class="card">
+<label>Target yearly take-home pay</label><input id="inc" type="number" min="0" value="50000">
+<label>Yearly business expenses (software, insurance, equipment)</label><input id="exp" type="number" min="0" value="5000">
+<label>Tax rate (percent)</label><input id="tax" type="number" min="0" max="90" value="25">
+<label>Weeks off per year (holidays, sick, vacation)</label><input id="off" type="number" min="0" max="51" value="5">
+<label>Work hours per week</label><input id="hrs" type="number" min="1" max="80" value="40">
+<label>Billable share of work hours (percent)</label><input id="bill" type="number" min="1" max="100" value="60">
+<button onclick="calc()">Calculate my rate</button>
+<div id="o" style="margin-top:1rem"></div></div>
+<div class="card cta"><b>Got your rate? Send clean invoices.</b> <a href="https://anaamhamidos-lab.github.io/invoicecheck/">InvoiceCheck</a> finds math errors and missing details in your invoice before the client sees it. Also try the <a href="https://anaamhamidos-lab.github.io/invoicecheck/late-fee-calculator/">invoice late fee calculator</a>.</div>
+<h2>How the rate is worked out</h2>
+<p>Pre-tax revenue needed = (take-home pay + expenses) / (1 - tax rate). Billable hours = weeks worked x work hours per week x billable share. Rate = revenue needed / billable hours.</p>
+<p>Example: $50,000 take-home, $5,000 expenses, 25% tax, 47 weeks, 40 hours, 60% billable gives 1,128 billable hours and a rate of $65.01 per hour.</p>
+<h2>Tips</h2>
+<ul><li>Most freelancers cannot bill every working hour. Admin and finding clients take time.</li><li>Check what others in your field charge, then compare with this number.</li><li>Raise rates for new clients first.</li></ul>
+<p><small>Estimate only. Tax rules differ by country. Not financial advice.</small></p>
+<script>
+const $=i=>document.getElementById(i);
+function rate(inc,exp,tax,off,hrs,bill){const rev=(inc+exp)/(1-tax/100);const bh=(52-off)*hrs*bill/100;return{rev:rev,bh:bh,rate:bh>0?rev/bh:0}}
+function calc(){const v=['inc','exp','tax','off','hrs','bill'].map(i=>parseFloat($(i).value));if(v.some(isNaN)||v[2]>=100){$('o').innerHTML='Check your numbers.';return}
+const x=rate(...v);$('o').innerHTML=`<div class="big">Charge at least ${x.rate.toFixed(2)} per hour</div><div>Pre-tax revenue needed: <b>${Math.round(x.rev).toLocaleString()}</b></div><div>Billable hours per year: <b>${Math.round(x.bh).toLocaleString()}</b></div>`}
+</script></body></html>
