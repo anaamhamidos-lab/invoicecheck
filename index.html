@@ -9,7 +9,7 @@
 <label for="em">Client email</label><input id="em" type="email" placeholder="dana@example.com">
 <label for="you">Your name</label><input id="you" placeholder="Your name or business name">
 <label for="invn">Invoice number (optional)</label><input id="invn" placeholder="1042">
-<label for="amt">Amount due (optional)</label><input id="amt" placeholder="$594">
+<label for="amt">Amount due (optional)</label><div style="display:flex;gap:.4rem"><select id="cur" style="width:5.5rem;flex:none"><option>$</option><option>&euro;</option><option>&pound;</option></select><input id="amt" placeholder="594"></div>
 <label for="dd">Due date (optional)</label><input id="dd" type="date">
 <label for="tone">Tone</label><select id="tone"><option value="friendly">Friendly</option><option value="firm">Firm</option></select>
 <button onclick="rem()">Write reminder</button>
@@ -53,10 +53,15 @@ if(st&&tot){const exp=n(st)+(tx?n(tx):0);if(Math.abs(exp-n(tot))>0.01)E.push('To
 const rate=g(/(?:tax|vat)\s*\(?\s*([\d\.]+)\s*%/i);if(rate&&st&&tx&&Math.abs(n(st)*rate/100-n(tx))>0.02)E.push('Tax '+tx+' does not match '+rate+'% of subtotal ('+(n(st)*rate/100).toFixed(2)+').');
 if(!tot)E.push('No total found.');
 out.innerHTML='<div class="card">'+(E.length?'<h3 class="bad">'+E.length+' issue(s)</h3><ul>'+E.map(e=>'<li class="bad">'+e+'</li>').join('')+'</ul>':'<h3 class="ok">No errors found</h3>')+O.map(o=>'<div class="ok">'+o+'</div>').join('')+'</div>';
-if(inv)invn.value=inv;if(tot)amt.value=tot;if(du&&/^\d{4}-\d{2}-\d{2}$/.test(du))dd.value=du;
+if(inv)invn.value=inv;if(tot)amt.value=tot;const cs=(x.match(/[$\u20ac\u00a3]/)||[])[0];if(cs)cur.value=cs;if(du&&/^\d{4}-\d{2}-\d{2}$/.test(du))dd.value=du;
 window._i={inv,du,tot}}
+function fmtDate(v){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');if(!m)return v||'';const M=['January','February','March','April','May','June','July','August','September','October','November','December'];return M[parseInt(m[2],10)-1]+' '+parseInt(m[3],10)+', '+m[1]}
 function rem(){const i=window._i||{},c=cn.value||'there',y=you.value||'';
-const iv=(invn.value.trim()||(i.inv||'').trim()),totTxt=(amt.value.trim()||(i.tot||'').trim()),dueTxt=(dd.value.trim()||(i.du||'').trim());
+const iv=(invn.value.trim()||(i.inv||'').trim());
+let totTxt=(amt.value.trim()||(i.tot||'').trim());
+const sym=cur.value||'';
+if(totTxt&&sym&&!/[$\u20ac\u00a3]/.test(totTxt))totTxt=sym+totTxt;
+const dueTxt=fmtDate(dd.value.trim()||(i.du||'').trim());
 const ref=iv?'invoice '+iv:'my invoice',forTxt=totTxt?' for '+totTxt:'',friendly=tone.value=='friendly';
 const s=(iv?'Invoice '+iv:'Invoice')+' - payment reminder';
 let b;
