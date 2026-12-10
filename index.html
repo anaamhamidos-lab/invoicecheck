@@ -1,10 +1,18 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>InvoiceCheck - Free Invoice Error Checker for Freelancers</title>
-<meta name="description" content="Free invoice checker: paste an invoice and find missing details, wrong subtotal, tax or total, and duplicate lines. Also writes a polite payment reminder. Runs in your browser.">
+<title>Free Payment Reminder Email Generator for Freelancers - InvoiceCheck</title>
+<meta name="description" content="Write a friendly or firm payment reminder for an unpaid invoice, free and in your browser. Fill in the client and invoice details, copy the email text or open it in your email app, and check the invoice for errors before you send it. Nothing is uploaded.">
 <link rel="canonical" href="https://anaamhamidos-lab.github.io/invoicecheck/">
-<style>body{font-family:system-ui,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;color:#1a1a1a}h1{margin-bottom:.2rem}textarea,input,select{width:100%;padding:.6rem;margin:.3rem 0;box-sizing:border-box;font:inherit}button{padding:.7rem 1.2rem;background:#0b5;color:#fff;border:0;border-radius:6px;font:inherit;cursor:pointer}.ok{color:#080}.bad{color:#b00}.card{border:1px solid #ddd;border-radius:8px;padding:1rem;margin:1rem 0}small{color:#666}</style></head><body>
-<h1>InvoiceCheck: free invoice error checker for freelancers</h1><p>Paste or upload a text invoice. Get a list of errors before you send it, and a ready reminder email if the client is late. Runs in your browser. Nothing is uploaded.</p>
-<div class="card"><label>Invoice text (or upload .txt/.csv)</label><input type="file" id="f" accept=".txt,.csv,.md">
+<style>body{font-family:system-ui,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;color:#1a1a1a}h1{margin-bottom:.2rem}h2{font-size:1.1rem;margin:.2rem 0 .6rem}textarea,input,select{width:100%;padding:.6rem;margin:.3rem 0;box-sizing:border-box;font:inherit}button{padding:.7rem 1.2rem;background:#0b5;color:#fff;border:0;border-radius:6px;font:inherit;cursor:pointer}.ok{color:#080}.bad{color:#b00}.card{border:1px solid #ddd;border-radius:8px;padding:1rem;margin:1rem 0}small{color:#666}</style></head><body>
+<h1>Free payment reminder email generator for freelancers</h1><p>Write a polite or firm reminder for an unpaid invoice. The page writes the email text and opens it in your email app. It does not send email for you, and nothing you type is uploaded.</p>
+<div class="card"><h2>Write the reminder</h2>
+<input id="cn" placeholder="Client name"><input id="em" placeholder="Client email"><input id="you" placeholder="Your name">
+<input id="invn" placeholder="Invoice number (optional)"><input id="amt" placeholder="Amount due (optional)"><input id="dd" placeholder="Due date (optional)">
+<select id="tone"><option value="friendly">Friendly</option><option value="firm">Firm</option></select><button onclick="rem()">Write reminder</button>
+<textarea id="r" rows="9"></textarea><a id="m" href="#">Open in email app</a>
+<p><small>You send it yourself: copy the text, or open it in your email app and press send there. This page has no server and cannot send anything.</small></p></div>
+<div class="card"><h2>Check the invoice before you send it</h2>
+<p><small>Paste or upload a text invoice and the checker lists missing details, math errors and duplicate lines. It also fills the invoice number, amount and due date into the reminder above.</small></p>
+<label>Invoice text (or upload .txt/.csv)</label><input type="file" id="f" accept=".txt,.csv,.md">
 <textarea id="t" rows="14" placeholder="Invoice #: 1042
 Date: 2026-12-01
 Due: 2026-12-15
@@ -17,10 +25,6 @@ Tax (8%): 44
 Total: 594
 Pay by: bank transfer / PayPal"></textarea><button onclick="run()">Check invoice</button> <button onclick="sample()" style="background:#555">Load sample invoice (with errors)</button></div>
 <div id="out"></div>
-<div class="card"><h3>Payment reminder</h3>
-<input id="cn" placeholder="Client name"><input id="em" placeholder="Client email"><input id="you" placeholder="Your name">
-<select id="tone"><option value="friendly">Friendly</option><option value="firm">Firm</option></select><button onclick="rem()">Write reminder</button>
-<textarea id="r" rows="9"></textarea><a id="m" href="#">Open in email app</a></div>
 <p>More free tools: <a href="late-fee-calculator/">Invoice late fee calculator</a> | <a href="hourly-rate-calculator/">Freelance hourly rate calculator</a></p>
 <small>Free during beta. Checks are rule based and can miss things. Review before sending.</small>
 <script>
@@ -45,8 +49,12 @@ const rate=g(/(?:tax|vat)\s*\(?\s*([\d\.]+)\s*%/i);if(rate&&st&&tx&&Math.abs(n(s
 if(!tot)E.push('No total found.');
 out.innerHTML='<div class="card">'+(E.length?'<h3 class="bad">'+E.length+' issue(s)</h3><ul>'+E.map(e=>'<li class="bad">'+e+'</li>').join('')+'</ul>':'<h3 class="ok">No errors found</h3>')+O.map(o=>'<div class="ok">'+o+'</div>').join('')+'</div>';
 window._i={inv,du,tot}}
-function rem(){const i=window._i||{},c=cn.value||'there',y=you.value||'',f=tone.value=='friendly';
-const s='Invoice '+(i.inv||'')+' - payment reminder';
-const b=f?`Hi ${c},\n\nA quick reminder that invoice ${i.inv||''}${i.tot?' for '+i.tot:''} was due${i.du?' on '+i.du:''}. If it is already paid, thank you and please ignore this. If not, could you let me know when I can expect it?\n\nThanks,\n${y}`:`Hello ${c},\n\nInvoice ${i.inv||''}${i.tot?' for '+i.tot:''} was due${i.du?' on '+i.du:''} and is now overdue. Please arrange payment within 5 business days or tell me the date it will be paid.\n\nRegards,\n${y}`;
+function rem(){const i=window._i||{},c=cn.value||'there',y=you.value||'';
+const iv=(i.inv||invn.value||'').trim(),forTxt=(i.tot||amt.value||'').trim()?' for '+((i.tot||amt.value||'').trim()):'',dueTxt=(i.du||dd.value||'').trim();
+const ref=iv?'invoice '+iv:'my invoice',friendly=tone.value=='friendly';
+const s=(iv?'Invoice '+iv:'Invoice')+' - payment reminder';
+let b;
+if(friendly){b=`Hi ${c},\n\nA quick reminder about ${ref}${forTxt}.`+(dueTxt?` It was due on ${dueTxt}.`:'')+` If it is already paid, thank you and please ignore this. If not, could you let me know when I can expect it?\n\nThanks,\n${y}`}
+else{b=`Hello ${c},\n\n${ref.charAt(0).toUpperCase()+ref.slice(1)}${forTxt}`+(dueTxt?`, due on ${dueTxt},`:'')+` is now overdue. Please arrange payment within 5 business days or tell me the date it will be paid.\n\nRegards,\n${y}`}
 r.value=b;m.href='mailto:'+encodeURIComponent(em.value)+'?subject='+encodeURIComponent(s)+'&body='+encodeURIComponent(b)}
 </script></body></html>
