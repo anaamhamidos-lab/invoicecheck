@@ -2,17 +2,22 @@
 <title>Free Payment Reminder Email Generator for Freelancers - InvoiceCheck</title>
 <meta name="description" content="Write a friendly or firm payment reminder for an unpaid invoice, free and in your browser. Fill in the client and invoice details, copy the email text or open it in your email app, and check the invoice for errors before you send it. Nothing is uploaded.">
 <link rel="canonical" href="https://anaamhamidos-lab.github.io/invoicecheck/">
-<style>body{font-family:system-ui,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;color:#1a1a1a}h1{margin-bottom:.2rem}h2{font-size:1.1rem;margin:.2rem 0 .6rem}textarea,input,select{width:100%;padding:.6rem;margin:.3rem 0;box-sizing:border-box;font:inherit}button{padding:.7rem 1.2rem;background:#0b5;color:#fff;border:0;border-radius:6px;font:inherit;cursor:pointer}.ok{color:#080}.bad{color:#b00}.card{border:1px solid #ddd;border-radius:8px;padding:1rem;margin:1rem 0}small{color:#666}</style></head><body>
+<style>body{font-family:system-ui,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;color:#1a1a1a}h1{margin-bottom:.2rem}h2{font-size:1.1rem;margin:.2rem 0 .6rem}label{display:block;font-size:.85rem;color:#444;margin-top:.7rem}textarea,input,select{width:100%;padding:.6rem;margin:.2rem 0;box-sizing:border-box;font:inherit}button{padding:.7rem 1.2rem;background:#0b5;color:#fff;border:0;border-radius:6px;font:inherit;cursor:pointer;margin-top:.4rem}.ok{color:#080}.bad{color:#b00}.card{border:1px solid #ddd;border-radius:8px;padding:1rem;margin:1rem 0}small{color:#666}</style></head><body>
 <h1>Free payment reminder email generator for freelancers</h1><p>Write a polite or firm reminder for an unpaid invoice. The page writes the email text and opens it in your email app. It does not send email for you, and nothing you type is uploaded.</p>
 <div class="card"><h2>Write the reminder</h2>
-<input id="cn" placeholder="Client name"><input id="em" placeholder="Client email"><input id="you" placeholder="Your name">
-<input id="invn" placeholder="Invoice number (optional)"><input id="amt" placeholder="Amount due (optional)"><input id="dd" placeholder="Due date (optional)">
-<select id="tone"><option value="friendly">Friendly</option><option value="firm">Firm</option></select><button onclick="rem()">Write reminder</button>
-<textarea id="r" rows="9"></textarea><a id="m" href="#">Open in email app</a>
+<label for="cn">Client name</label><input id="cn" placeholder="Dana Ruiz">
+<label for="em">Client email</label><input id="em" type="email" placeholder="dana@example.com">
+<label for="you">Your name</label><input id="you" placeholder="Your name or business name">
+<label for="invn">Invoice number (optional)</label><input id="invn" placeholder="1042">
+<label for="amt">Amount due (optional)</label><input id="amt" placeholder="$594">
+<label for="dd">Due date (optional)</label><input id="dd" type="date">
+<label for="tone">Tone</label><select id="tone"><option value="friendly">Friendly</option><option value="firm">Firm</option></select>
+<button onclick="rem()">Write reminder</button>
+<label for="r">Your reminder</label><textarea id="r" rows="9"></textarea><a id="m" href="#">Open in email app</a>
 <p><small>You send it yourself: copy the text, or open it in your email app and press send there. This page has no server and cannot send anything.</small></p></div>
 <div class="card"><h2>Check the invoice before you send it</h2>
 <p><small>Paste or upload a text invoice and the checker lists missing details, math errors and duplicate lines. It also fills the invoice number, amount and due date into the reminder above.</small></p>
-<label>Invoice text (or upload .txt/.csv)</label><input type="file" id="f" accept=".txt,.csv,.md">
+<label for="t">Invoice text (or upload .txt/.csv)</label><input type="file" id="f" accept=".txt,.csv,.md">
 <textarea id="t" rows="14" placeholder="Invoice #: 1042
 Date: 2026-12-01
 Due: 2026-12-15
@@ -48,10 +53,11 @@ if(st&&tot){const exp=n(st)+(tx?n(tx):0);if(Math.abs(exp-n(tot))>0.01)E.push('To
 const rate=g(/(?:tax|vat)\s*\(?\s*([\d\.]+)\s*%/i);if(rate&&st&&tx&&Math.abs(n(st)*rate/100-n(tx))>0.02)E.push('Tax '+tx+' does not match '+rate+'% of subtotal ('+(n(st)*rate/100).toFixed(2)+').');
 if(!tot)E.push('No total found.');
 out.innerHTML='<div class="card">'+(E.length?'<h3 class="bad">'+E.length+' issue(s)</h3><ul>'+E.map(e=>'<li class="bad">'+e+'</li>').join('')+'</ul>':'<h3 class="ok">No errors found</h3>')+O.map(o=>'<div class="ok">'+o+'</div>').join('')+'</div>';
+if(inv)invn.value=inv;if(tot)amt.value=tot;if(du&&/^\d{4}-\d{2}-\d{2}$/.test(du))dd.value=du;
 window._i={inv,du,tot}}
 function rem(){const i=window._i||{},c=cn.value||'there',y=you.value||'';
-const iv=(i.inv||invn.value||'').trim(),forTxt=(i.tot||amt.value||'').trim()?' for '+((i.tot||amt.value||'').trim()):'',dueTxt=(i.du||dd.value||'').trim();
-const ref=iv?'invoice '+iv:'my invoice',friendly=tone.value=='friendly';
+const iv=(invn.value.trim()||(i.inv||'').trim()),totTxt=(amt.value.trim()||(i.tot||'').trim()),dueTxt=(dd.value.trim()||(i.du||'').trim());
+const ref=iv?'invoice '+iv:'my invoice',forTxt=totTxt?' for '+totTxt:'',friendly=tone.value=='friendly';
 const s=(iv?'Invoice '+iv:'Invoice')+' - payment reminder';
 let b;
 if(friendly){b=`Hi ${c},\n\nA quick reminder about ${ref}${forTxt}.`+(dueTxt?` It was due on ${dueTxt}.`:'')+` If it is already paid, thank you and please ignore this. If not, could you let me know when I can expect it?\n\nThanks,\n${y}`}
